@@ -11,10 +11,17 @@
 ## /usr/share/docs/anubis/data or in the tarball you extracted Anubis from.
 
 bots:
+  - name: blame-always-challenge
+    expression: path.contains("/blame/")
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 7
+
   - name: expensive-endpoints
     expression:
       all:
-        - path.contains("/blame/") || (userAgent.contains("Mozilla") && path.contains("/archive/"))
+        - userAgent.contains("Mozilla") && path.contains("/archive/")
         - '!("Cookie" in headers) || !headers["Cookie"].contains("session=")'
     action: CHALLENGE
     challenge:
@@ -181,5 +188,5 @@ thresholds:
     challenge:
       # https://anubis.techaro.lol/docs/admin/configuration/challenges/proof-of-work
       algorithm: fast
-      difficulty: 6
-      report_as: 6
+      difficulty: 7
+      report_as: 7
