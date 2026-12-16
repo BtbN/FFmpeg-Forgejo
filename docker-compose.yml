@@ -145,14 +145,21 @@ services:
       dockerfile_inline: |
         FROM python:3.14-slim
         RUN pip install --no-cache --upgrade pip setuptools
-        RUN pip install --no-cache https://github.com/BtbN/SimpleIrcRelay/archive/refs/heads/master.zip
+        RUN pip install --no-cache "simpleircrelay[mysql] @ https://github.com/BtbN/SimpleIrcRelay/archive/refs/heads/master.zip"
     environment:
       - IRC_SERVER=${IRC_SERVER}
       - IRC_PORT=${IRC_PORT}
       - IRC_CHANNEL=${IRC_CHANNEL}
+      - IRC_MAJOR_CHANNEL=${IRC_MAJOR_CHANNEL}
       - IRC_NICK=${IRC_NICK}
       - IRC_HTTP_HOST=0.0.0.0
       - IRC_HTTP_PORT=8787
+      - IRC_SHORTLINK_URL=https://code.ffmpeg.org/l/
+      - IRC_SHORTLINK_HOST=0.0.0.0
+      - IRC_SHORTLINK_PORT=8788
+      - IRC_SHORTLINK_DB=mariadb+pymysql://${IRCBOT_DB_USER}:${IRCBOT_DB_PASSWORD}@/${IRCBOT_DB_DATABASE}?unix_socket=/run/mysqld/mysqld.sock
+      - IRC_HIDE_REPO=FFmpeg/FFmpeg
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
       - SMTP_HOST=ffmpeg.org
       - SMTP_PORT=587
       - SMTP_TLS=true
@@ -163,6 +170,11 @@ services:
       - GHREPO=FFmpeg/FFmpeg-CI
       - FJLABELS=linux-aarch64:aarch64_count,linux-amd64:x86_64_count,linux-aarch64-big:aarch64_big_count,linux-amd64-big:x86_64_big_count
       - PYTHONUNBUFFERED=1
+    volumes:
+      - db-socket:/run/mysqld
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - frontend
@@ -184,6 +196,10 @@ services:
       - db-data:/var/lib/mysql
       - db-socket:/run/mysqld
       - ./mariadb/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    configs:
+      - source: init_db
+        target: /docker-entrypoint-initdb.d/ircbot.sh
+        mode: 0644
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 10s
@@ -234,3 +250,13 @@ networks:
     enable_ipv6: true
   backend:
     external: false
+
+configs:
+  init_db:
+    content: |
+      mysql_note "Creating ircbot database and user"
+      docker_process_sql <<'EOF'
+          CREATE DATABASE `${IRCBOT_DB_DATABASE}`;
+          CREATE USER '${IRCBOT_DB_USER}'@'%' IDENTIFIED BY '${IRCBOT_DB_PASSWORD}';
+          GRANT ALL PRIVILEGES ON `${IRCBOT_DB_DATABASE}`.* TO '${IRCBOT_DB_USER}'@'%';
+      EOF

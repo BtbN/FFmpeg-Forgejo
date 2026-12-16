@@ -41,6 +41,10 @@ code.ffmpeg.org {
 		file_server
 	}
 
+	handle_path /l/* {
+		reverse_proxy ircbot:8788
+	}
+
 	reverse_proxy anubis:8080 {
 		header_up X-Real-Ip {remote_host}
 	}
