@@ -49,3 +49,14 @@ code.ffmpeg.org {
 		header_up X-Real-Ip {remote_host}
 	}
 }
+
+c.ffmpeg.org {
+	log {
+		output stderr
+		format console
+	}
+
+	redir / https://code.ffmpeg.org/
+
+	reverse_proxy ircbot:8788
+}

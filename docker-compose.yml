@@ -154,7 +154,7 @@ services:
       - IRC_NICK=${IRC_NICK}
       - IRC_HTTP_HOST=0.0.0.0
       - IRC_HTTP_PORT=8787
-      - IRC_SHORTLINK_URL=https://code.ffmpeg.org/l/
+      - IRC_SHORTLINK_URL=https://c.ffmpeg.org/
       - IRC_SHORTLINK_HOST=0.0.0.0
       - IRC_SHORTLINK_PORT=8788
       - IRC_SHORTLINK_DB=mariadb+pymysql://${IRCBOT_DB_USER}:${IRCBOT_DB_PASSWORD}@/${IRCBOT_DB_DATABASE}?unix_socket=/run/mysqld/mysqld.sock
