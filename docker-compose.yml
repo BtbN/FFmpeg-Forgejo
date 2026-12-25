@@ -47,7 +47,7 @@ services:
     volumes:
       - anubis-data:/data
   forgejo:
-    image: codeberg.org/forgejo-experimental/forgejo:17.0-test
+    image: codeberg.org/forgejo/forgejo:17
     environment:
       - USER_UID=981
       - USER_GID=981
@@ -55,9 +55,11 @@ services:
       - GOMAXPROCS=6
       - FORGEJO__service__DISABLE_REGISTRATION=false
       - FORGEJO__queue__MAX_WORKERS=2
+      - FORGEJO__queue__mail__MAX_WORKERS=8
       - FORGEJO__server__DOMAIN=code.ffmpeg.org
       - FORGEJO__service__NO_REPLY_ADDRESS=noreply.code.ffmpeg.org
       - FORGEJO__actions__DEFAULT_ACTIONS_URL=https://code.ffmpeg.org
+      - FORGEJO__actions__ENABLED=true
       - FORGEJO__ui__DEFAULT_SHOW_FULL_NAME=true
       - FORGEJO__attachment__ALLOWED_TYPES=*/*
       - FORGEJO__attachment__MAX_SIZE=50
